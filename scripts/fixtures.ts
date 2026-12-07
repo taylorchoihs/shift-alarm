@@ -15,7 +15,7 @@ globalThis.fetch = (async () => Response.json([ // Jeju bus API: the same two bu
 
 const DB = fakeD1();
 const env = { DB, KV: fakeKV(), TOKEN: "admin", BASE_URL: "https://commute-alarm.example.workers.dev", KAKAO_JS_KEY: "", ANTHROPIC_API_KEY: "" } as unknown as Env;
-await createUser(DB, "지은", "fixture-token");
+await createUser(DB, "주원", "fixture-token");
 DB.sql.prepare("UPDATE users SET cal_key = 'cal-fixture', bus_key = 'bus-fixture', off_key = 'off-fixture'").run();
 DB.sql.prepare("INSERT INTO stop_stats VALUES ('405002036', '405000153', '[42,40,44]', '[]')").run();
 

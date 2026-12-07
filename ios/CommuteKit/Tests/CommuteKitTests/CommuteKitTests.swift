@@ -12,7 +12,7 @@ func at(_ y: Int, _ mo: Int, _ d: Int, _ h: Int, _ mi: Int) -> Date { kst.date(f
 
 @Test func decodesServerResponses() throws {
     let me: Me = try fixture("me")
-    #expect(me.name == "지은")
+    #expect(me.name == "주원")
     #expect(me.go.first?.dest == "405000153")
     #expect(me.team["2026-12-01"]?["유하늘"] == "H18")
     #expect(me.shifts.contains(ShiftCode(code: "휴", start: nil, end: nil)))
@@ -53,4 +53,21 @@ func at(_ y: Int, _ mo: Int, _ d: Int, _ h: Int, _ mi: Int) -> Date { kst.date(f
     #expect(cache.load() == nil)
     try cache.save(plan)
     #expect(cache.load() == plan)
+}
+
+@Test func settingsBodyKeepsNullsAndLinkGivesToken() throws {
+    var me: Me = try fixture("me")
+    me.barkKey = nil; me.home = nil
+    let sent = try JSONSerialization.jsonObject(with: JSONEncoder().encode(APIClient.SettingsBody(me: me))) as! [String: Any]
+    #expect(Set(sent.keys) == ["shifts", "wake", "alarmBefore", "recheck", "margin", "home", "work", "go", "back", "barkKey"])
+    #expect(sent["barkKey"] is NSNull && sent["home"] is NSNull)
+    let off = (sent["shifts"] as! [[String: Any]]).first { $0["code"] as? String == "휴" }!
+    #expect(off["start"] is NSNull && off["end"] is NSNull)
+
+    #expect(APIClient.token(fromLink: " https://x.dev/?t=abcdefghijklmnop_-12 \n") == "abcdefghijklmnop_-12")
+    #expect(APIClient.token(fromLink: "https://x.dev/?t=short") == nil)
+    #expect(APIClient.token(fromLink: "abcdefghijklmnop") == nil)
+
+    let a = AlarmRequest(key: "wake-2026-12-01", kind: .wake, fireAt: at(2026, 12, 1, 6, 0), title: "t", subtitle: "s")
+    #expect(try JSONDecoder().decode([AlarmRequest].self, from: JSONEncoder().encode([a])) == [a])
 }

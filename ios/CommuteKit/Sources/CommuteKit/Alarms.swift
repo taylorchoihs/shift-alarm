@@ -3,8 +3,8 @@
 import CryptoKit
 import Foundation
 
-public struct AlarmRequest: Hashable, Sendable {
-    public enum Kind: String, Sendable { case wake, leave }
+public struct AlarmRequest: Hashable, Codable, Sendable { // Codable: the app keeps what it scheduled on disk
+    public enum Kind: String, Codable, Sendable { case wake, leave }
     public var key: String // "leave-2026-12-01": stable across refreshes
     public var kind: Kind
     public var fireAt: Date

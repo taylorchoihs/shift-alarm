@@ -7,7 +7,7 @@ const db = fakeD1(1); // schema as production has it today
 const cfg = {
   shifts: { H50: { start: "08:30", end: "18:30" }, I22: { start: "09:00", end: "20:30" }, H18: {}, 휴: {} },
   days: { "2026-11-19": "H50", "2026-11-20": "휴", "2026-11-22": "I22" },
-  before: 90, recheck: 10, wake: false, who: "지은", origin: "https://x.dev",
+  before: 90, recheck: 10, wake: false, who: "주원", origin: "https://x.dev",
   commute: {
     margin: 10,
     go: [
@@ -18,7 +18,7 @@ const cfg = {
   },
   home: "33.4996,126.5312", work: "33.5,126.514",
 };
-db.sql.prepare("INSERT INTO users (id, token_hash, name, cfg, bark_key, cal_key, off_key, created) VALUES ('u1', 'h', '지은', ?, 'BarkKeyA1234567890xyz', 'cal-1', 'off-1', 1)").run(JSON.stringify(cfg));
+db.sql.prepare("INSERT INTO users (id, token_hash, name, cfg, bark_key, cal_key, off_key, created) VALUES ('u1', 'h', '주원', ?, 'BarkKeyA1234567890xyz', 'cal-1', 'off-1', 1)").run(JSON.stringify(cfg));
 db.sql.prepare("INSERT INTO users (id, token_hash, name, cfg, cal_key, off_key, created) VALUES ('u2', 'h2', '신규', NULL, 'cal-2', 'off-2', 2)").run(); // joined, never saved
 const learned = { "405002036": { ride: [42, 31, 38], early: [-3.5, 0.5] }, "405002035": { ride: [44], early: [] } };
 db.sql.prepare("INSERT INTO state VALUES ('u1', 'learn', ?, 9e15), ('u1', 'track', '{}', 9e15), ('u1', 'off:2026-11-19', '{\"round\":2}', 9e15)").run(JSON.stringify(learned));

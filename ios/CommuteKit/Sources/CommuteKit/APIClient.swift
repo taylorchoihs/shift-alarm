@@ -27,6 +27,29 @@ public struct APIClient: Sendable {
         return out.token
     }
 
+    /// the login token inside a pasted settings link (https://…/?t=<token>)
+    public static func token(fromLink link: String) -> String? {
+        let t = URLComponents(string: link.trimmingCharacters(in: .whitespacesAndNewlines))?.queryItems?.first { $0.name == "t" }?.value
+        return t.flatMap { $0.range(of: "^[A-Za-z0-9_-]{16,}$", options: .regularExpression) != nil ? $0 : nil }
+    }
+    /// set or clear the Bark key; the server only takes the whole settings object, so the rest of `me` is sent back as is
+    public func setBarkKey(_ key: String?, on me: Me) async throws -> Me {
+        var m = me; m.barkKey = key
+        return try await send("PUT", "api/me/settings", body: SettingsBody(me: m))
+    }
+    /// PUT /api/me/settings: every field present, nulls included
+    struct SettingsBody: Encodable {
+        var me: Me
+        enum Key: String, CodingKey { case shifts, wake, alarmBefore, recheck, margin, home, work, go, back, barkKey }
+        func encode(to encoder: any Encoder) throws {
+            var c = encoder.container(keyedBy: Key.self)
+            try c.encode(me.shifts, forKey: .shifts); try c.encode(me.wake, forKey: .wake)
+            try c.encode(me.alarmBefore, forKey: .alarmBefore); try c.encode(me.recheck, forKey: .recheck); try c.encode(me.margin, forKey: .margin)
+            try c.encode(me.home, forKey: .home); try c.encode(me.work, forKey: .work)
+            try c.encode(me.go, forKey: .go); try c.encode(me.back, forKey: .back); try c.encode(me.barkKey, forKey: .barkKey)
+        }
+    }
+
     struct Empty: Decodable {}
     struct ErrorOut: Decodable { var error: String }
     func send<T: Decodable>(_ method: String, _ path: String, body: (any Encodable)? = nil) async throws -> T {

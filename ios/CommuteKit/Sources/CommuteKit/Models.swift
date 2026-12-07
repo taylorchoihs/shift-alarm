@@ -13,6 +13,12 @@ public struct ShiftCode: Codable, Hashable, Sendable {
     public var code: String
     public var start: String? // "HH:MM", nil on days off
     public var end: String?
+    public init(code: String, start: String?, end: String?) { self.code = code; self.start = start; self.end = end }
+    // the server wants start/end present even when null; Swift would drop nil
+    public func encode(to encoder: any Encoder) throws {
+        var c = encoder.container(keyedBy: CodingKeys.self)
+        try c.encode(code, forKey: .code); try c.encode(start, forKey: .start); try c.encode(end, forKey: .end)
+    }
 }
 
 public struct GoOption: Codable, Hashable, Sendable {

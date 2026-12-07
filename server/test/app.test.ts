@@ -36,7 +36,7 @@ globalThis.fetch = (async (input: RequestInfo, init?: RequestInit) => {
   const zoomed = /잘라 크게 키운/.test(body.messages[0].content.at(-1).text); // the second reading, of the cut-out row
   const out = zoomed ? { days: [{ date: "2026-12-01", code: "D" }, { date: "2026-12-02", code: "M13" }] } : { layout, shifts: [{ code: "D", start: "07:00", end: "15:00" }, { code: "OFF", start: "", end: "" }],
     days: [{ date: "2026-12-01", code: "D" }, { date: "2026-12-02", code: "OFF" }], notes: "12월 3일 칸이 흐림",
-    team: [{ name: "지은", start: "2026-12-01", codes: "D OFF" }, { name: "민지", start: "2026-12-01", codes: "OFF d" }] };
+    team: [{ name: "주원", start: "2026-12-01", codes: "D OFF" }, { name: "민지", start: "2026-12-01", codes: "OFF d" }] };
   const ev = (type: string, data: object) => `event: ${type}\ndata: ${JSON.stringify({ type, ...data })}\n\n`; // the extract call streams (SSE)
   return new Response([
     ev("message_start", { message: { id: "msg_1", type: "message", role: "assistant", model: body.model, content: [], stop_reason: null, stop_sequence: null, usage: { input_tokens: 1, output_tokens: 0 } } }),
@@ -59,7 +59,7 @@ const drain = () => worker.queue({ messages: queued.splice(0).map((body) => ({ b
 const rows = (q: string, ...a: any[]) => DB.sql.prepare(q).all(...a);
 
 // ---------- the first person ----------
-const { id: idA } = await createUser(DB, "지은", "tokA");
+const { id: idA } = await createUser(DB, "주원", "tokA");
 assert.equal((await get("/?t=bad")).status, 403);
 assert.match(await (await get("/?t=tokA")).text(), /<script type="module" src="\/settings.js">/); // browser code is a static file now
 assert.doesNotMatch(await (await get("/?t=tokA")).text(), /dapi\.kakao\.com/); // no key → no map script
@@ -68,7 +68,7 @@ assert.doesNotMatch(await (await get("/?t=tokA")).text(), /dapi\.kakao\.com/); /
 const readA = (body: unknown, t = "tokA") => get("/api/extract", { method: "POST", headers: { authorization: `Bearer ${t}` }, body: JSON.stringify(body) });
 const job = (t = "tokA") => get("/api/extract", { headers: { authorization: `Bearer ${t}` } }).then((r) => r.json() as any);
 assert.deepEqual(await job(), { status: "none" });
-const ex = await readA({ who: "지은", images: ["AAAA", "BBBB"] });
+const ex = await readA({ who: "주원", images: ["AAAA", "BBBB"] });
 assert.equal(ex.status, 202); // answered at once: reading runs in the queue, so leaving the page can't cut it off
 assert.equal((await job()).status, "reading");
 assert.equal(KV.store.size, 2); // the photos wait in KV for the consumer
@@ -109,7 +109,7 @@ assert.deepEqual(await job(), { status: "none" });
 claudeStop = "end_turn";
 assert.match(claudeCalls[0].messages[0].content.at(-1).text, /사번은 빼고/);
 assert.equal(claudeCalls[0].model, "claude-opus-5-5");
-assert.match(claudeCalls[0].messages[0].content.at(-1).text, /"지은"의 행/);
+assert.match(claudeCalls[0].messages[0].content.at(-1).text, /"주원"의 행/);
 assert.equal(rows("SELECT * FROM days").length, 0);
 assert.equal((await readA({ images: ["<script>"] })).status, 400);
 
@@ -133,7 +133,7 @@ assert.match(savedHtml, new RegExp(`name="bark_key" value="${KA}"`));
 const { cal_key: calA, bus_key: busA, off_key: offA } = rows("SELECT cal_key, bus_key, off_key FROM users")[0] as any;
 
 // coworker roster: saved with the form, own row skipped, unknown codes rejected, shown in the calendar and the 2-week list
-const teamForm = { ...form, days: "", team: "유하늘 2026-11-16 D OFF\n지은 2026-11-16 D D\n최가람 2026-11-16 OFF D" };
+const teamForm = { ...form, days: "", team: "유하늘 2026-11-16 D OFF\n주원 2026-11-16 D D\n최가람 2026-11-16 OFF D" };
 assert.equal((await save({ ...teamForm, team: "유하늘 2026-11-16 Q" })).status, 400);
 const teamHtml = await (await save(teamForm)).text();
 assert.deepEqual(rows("SELECT date, person, code FROM team_days ORDER BY date, person").map((r) => `${r.date} ${r.person} ${r.code}`),
@@ -233,7 +233,7 @@ const join = (o: Record<string, string>) => get("/join", { method: "POST", body:
 assert.equal((await join({ invite: "nope", name: "민수" })).status, 400);
 const tokB = (await (await join({ invite: "jeju2026", name: "민수" })).text()).match(/\?t=([\w-]+)/)![1];
 assert.equal(rows("SELECT * FROM users").length, 2);
-assert.doesNotMatch(await (await get(`/?t=${tokB}`)).text(), /405000153|value="지은"|BarkKeyA/); // B sees none of A's data
+assert.doesNotMatch(await (await get(`/?t=${tokB}`)).text(), /405000153|value="주원"|BarkKeyA/); // B sees none of A's data
 assert.equal((await save({ ...form, days: "2026-11-16 D", bark_key: KB }, tokB)).status, 200);
 assert.equal(rows("SELECT bark_key FROM users WHERE id = ?", idA)[0].bark_key, KA); // A untouched
 const B = rows("SELECT * FROM users WHERE name = '민수'")[0] as any;
@@ -341,7 +341,7 @@ assert.equal((await api("/api/me", "GET", undefined, tokC)).status, 401);
 // deleting an account from the web page removes its data
 assert.equal((await save({ delete_confirm: "아니" }, tokB2)).status, 400);
 assert.match(await (await save({ delete_confirm: "삭제" }, tokB2)).text(), /삭제했어요/);
-assert.deepEqual(rows("SELECT name FROM users").map((u) => u.name), ["지은"]);
+assert.deepEqual(rows("SELECT name FROM users").map((u) => u.name), ["주원"]);
 assert.equal(rows("SELECT * FROM team_days WHERE user_id NOT IN (SELECT id FROM users)").length, 0); // deleted accounts take their roster with them
 for (const t of ["state", "shifts", "days", "routes", "team_days"]) assert.equal(rows(`SELECT * FROM ${t} WHERE user_id = ?`, B.id).length, 0, t);
 assert.match(await (await get("/privacy")).text(), /저장하지 않아요/);
