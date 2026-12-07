@@ -1,0 +1,241 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		C0A1A2A3A4A5A6A7A8A90000 /* CommuteKit in Frameworks */ = {isa = PBXBuildFile; productRef = C0A1A2A3A4A5A6A7A8A90001 /* CommuteKit */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		C0A1A2A3A4A5A6A7A8A90002 /* CommuteAlarm.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CommuteAlarm.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0A1A2A3A4A5A6A7A8A9000E /* CommuteAlarm-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "CommuteAlarm-Info.plist"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		C0A1A2A3A4A5A6A7A8A90003 /* CommuteAlarm */ = {isa = PBXFileSystemSynchronizedRootGroup; path = CommuteAlarm; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C0A1A2A3A4A5A6A7A8A90004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C0A1A2A3A4A5A6A7A8A90000 /* CommuteKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		C0A1A2A3A4A5A6A7A8A90005 = {
+			isa = PBXGroup;
+			children = (
+				C0A1A2A3A4A5A6A7A8A90003 /* CommuteAlarm */,
+				C0A1A2A3A4A5A6A7A8A9000E /* CommuteAlarm-Info.plist */,
+				C0A1A2A3A4A5A6A7A8A90006 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C0A1A2A3A4A5A6A7A8A90006 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C0A1A2A3A4A5A6A7A8A90002 /* CommuteAlarm.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C0A1A2A3A4A5A6A7A8A90007 /* CommuteAlarm */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C0A1A2A3A4A5A6A7A8A9000B /* Build configuration list for PBXNativeTarget "CommuteAlarm" */;
+			buildPhases = (
+				C0A1A2A3A4A5A6A7A8A90009 /* Sources */,
+				C0A1A2A3A4A5A6A7A8A90004 /* Frameworks */,
+				C0A1A2A3A4A5A6A7A8A9000A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				C0A1A2A3A4A5A6A7A8A90003 /* CommuteAlarm */,
+			);
+			name = CommuteAlarm;
+			packageProductDependencies = (
+				C0A1A2A3A4A5A6A7A8A90001 /* CommuteKit */,
+			);
+			productName = CommuteAlarm;
+			productReference = C0A1A2A3A4A5A6A7A8A90002 /* CommuteAlarm.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C0A1A2A3A4A5A6A7A8A90008 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2720;
+				LastUpgradeCheck = 2720;
+			};
+			buildConfigurationList = C0A1A2A3A4A5A6A7A8A9000C /* Build configuration list for PBXProject "CommuteAlarm" */;
+			developmentRegion = ko;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				ko,
+				Base,
+			);
+			mainGroup = C0A1A2A3A4A5A6A7A8A90005;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				C0A1A2A3A4A5A6A7A8A9000D /* XCLocalSwiftPackageReference "CommuteKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = C0A1A2A3A4A5A6A7A8A90006 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C0A1A2A3A4A5A6A7A8A90007 /* CommuteAlarm */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C0A1A2A3A4A5A6A7A8A9000A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C0A1A2A3A4A5A6A7A8A90009 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		C0A1A2A3A4A5A6A7A8A9000F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ONLY_ACTIVE_ARCH = YES;
+				ENABLE_TESTABILITY = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				GCC_OPTIMIZATION_LEVEL = 0;
+			};
+			name = Debug;
+		};
+		C0A1A2A3A4A5A6A7A8A90010 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 26.1;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 6.0;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		C0A1A2A3A4A5A6A7A8A90011 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "CommuteAlarm-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "근무 알람";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shiftalarm.commute;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		C0A1A2A3A4A5A6A7A8A90012 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "CommuteAlarm-Info.plist";
+				INFOPLIST_KEY_CFBundleDisplayName = "근무 알람";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
+				MARKETING_VERSION = 0.1;
+				PRODUCT_BUNDLE_IDENTIFIER = com.shiftalarm.commute;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C0A1A2A3A4A5A6A7A8A9000B /* Build configuration list for PBXNativeTarget "CommuteAlarm" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0A1A2A3A4A5A6A7A8A90011 /* Debug */,
+				C0A1A2A3A4A5A6A7A8A90012 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C0A1A2A3A4A5A6A7A8A9000C /* Build configuration list for PBXProject "CommuteAlarm" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C0A1A2A3A4A5A6A7A8A9000F /* Debug */,
+				C0A1A2A3A4A5A6A7A8A90010 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		C0A1A2A3A4A5A6A7A8A9000D /* XCLocalSwiftPackageReference "CommuteKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = CommuteKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		C0A1A2A3A4A5A6A7A8A90001 /* CommuteKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = CommuteKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = C0A1A2A3A4A5A6A7A8A90008 /* Project object */;
+}

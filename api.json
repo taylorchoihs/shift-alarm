@@ -1,0 +1,1821 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "근무 알람 API",
+    "version": "1"
+  },
+  "servers": [
+    {
+      "url": "https://commute-alarm.example.workers.dev"
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "token": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "SettingsIn": {
+        "type": "object",
+        "properties": {
+          "shifts": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10,
+                  "description": "shift code as written on the roster, e.g. D, N, 휴"
+                },
+                "start": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                      "description": "HH:MM"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "end": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                      "description": "HH:MM"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "start",
+                "end"
+              ]
+            }
+          },
+          "wake": {
+            "type": "boolean",
+            "description": "wake-up alarm on/off; leave-home alerts are separate"
+          },
+          "alarmBefore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 600
+          },
+          "recheck": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "0 = no second check"
+          },
+          "margin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 180,
+            "description": "arrive this many minutes before the shift"
+          },
+          "home": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lng": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  }
+                },
+                "required": [
+                  "lat",
+                  "lng"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "work": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lng": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  }
+                },
+                "required": [
+                  "lat",
+                  "lng"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "go": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stop": {
+                  "type": "string",
+                  "pattern": "^\\d{9}$",
+                  "description": "Jeju bus stop id"
+                },
+                "routes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[\\w-]{1,10}$",
+                    "description": "bus route number, e.g. 315"
+                  },
+                  "description": "empty = any route"
+                },
+                "walk": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 180
+                },
+                "ride": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 180,
+                  "description": "guessed; measured rides override it"
+                },
+                "walkAfter": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 180
+                },
+                "dest": {
+                  "description": "alighting stop; needed to measure the real ride",
+                  "type": "string",
+                  "pattern": "^\\d{9}$"
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "stop",
+                "routes",
+                "walk",
+                "ride",
+                "walkAfter",
+                "name"
+              ]
+            }
+          },
+          "back": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stop": {
+                  "type": "string",
+                  "pattern": "^\\d{9}$",
+                  "description": "Jeju bus stop id"
+                },
+                "routes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[\\w-]{1,10}$",
+                    "description": "bus route number, e.g. 315"
+                  }
+                },
+                "walk": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 180
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "stop",
+                "routes",
+                "walk",
+                "name"
+              ]
+            }
+          },
+          "barkKey": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9]{10,40}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "shifts",
+          "wake",
+          "alarmBefore",
+          "recheck",
+          "margin",
+          "home",
+          "work",
+          "go",
+          "back",
+          "barkKey"
+        ]
+      },
+      "DaysIn": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\d$",
+              "description": "YYYY-MM-DD, Korea time"
+            },
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10,
+                  "description": "shift code as written on the roster, e.g. D, N, 휴"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "description": "date → code; null removes the day"
+          }
+        },
+        "required": [
+          "days"
+        ]
+      },
+      "TeamIn": {
+        "type": "object",
+        "properties": {
+          "team": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\d$",
+              "description": "YYYY-MM-DD, Korea time"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 30
+              },
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10,
+                    "description": "shift code as written on the roster, e.g. D, N, 휴"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "description": "date → coworker → code; null removes. Private to this account"
+          }
+        },
+        "required": [
+          "team"
+        ]
+      },
+      "FriendsIn": {
+        "type": "object",
+        "properties": {
+          "friends": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            },
+            "description": "coworkers to follow, names as on the roster (a trailing number is ignored: 박나래 matches 박나래2). Private to this account"
+          }
+        },
+        "required": [
+          "friends"
+        ]
+      },
+      "Me": {
+        "type": "object",
+        "properties": {
+          "shifts": {
+            "maxItems": 60,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10,
+                  "description": "shift code as written on the roster, e.g. D, N, 휴"
+                },
+                "start": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                      "description": "HH:MM"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "end": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                      "description": "HH:MM"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "code",
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "wake": {
+            "type": "boolean",
+            "description": "wake-up alarm on/off; leave-home alerts are separate"
+          },
+          "alarmBefore": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 600
+          },
+          "recheck": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 60,
+            "description": "0 = no second check"
+          },
+          "margin": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 180,
+            "description": "arrive this many minutes before the shift"
+          },
+          "home": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lng": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  }
+                },
+                "required": [
+                  "lat",
+                  "lng"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "work": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "lat": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                  },
+                  "lng": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                  }
+                },
+                "required": [
+                  "lat",
+                  "lng"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "go": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stop": {
+                  "type": "string",
+                  "pattern": "^\\d{9}$",
+                  "description": "Jeju bus stop id"
+                },
+                "routes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[\\w-]{1,10}$",
+                    "description": "bus route number, e.g. 315"
+                  },
+                  "description": "empty = any route"
+                },
+                "walk": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 180
+                },
+                "ride": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 180,
+                  "description": "guessed; measured rides override it"
+                },
+                "walkAfter": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 180
+                },
+                "dest": {
+                  "description": "alighting stop; needed to measure the real ride",
+                  "type": "string",
+                  "pattern": "^\\d{9}$"
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "stop",
+                "routes",
+                "walk",
+                "ride",
+                "walkAfter",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "back": {
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "stop": {
+                  "type": "string",
+                  "pattern": "^\\d{9}$",
+                  "description": "Jeju bus stop id"
+                },
+                "routes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[\\w-]{1,10}$",
+                    "description": "bus route number, e.g. 315"
+                  }
+                },
+                "walk": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 180
+                },
+                "name": {
+                  "type": "string",
+                  "maxLength": 40
+                }
+              },
+              "required": [
+                "stop",
+                "routes",
+                "walk",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "barkKey": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9]{10,40}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "friends": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 30
+            },
+            "description": "coworkers to follow, names as on the roster (a trailing number is ignored: 박나래 matches 박나래2). Private to this account"
+          },
+          "name": {
+            "type": "string"
+          },
+          "days": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\d$",
+              "description": "YYYY-MM-DD, Korea time"
+            },
+            "additionalProperties": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10,
+              "description": "shift code as written on the roster, e.g. D, N, 휴"
+            }
+          },
+          "calendarUrl": {
+            "type": "string"
+          },
+          "busUrl": {
+            "type": "string"
+          },
+          "team": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d\\d-\\d\\d$",
+              "description": "YYYY-MM-DD, Korea time"
+            },
+            "additionalProperties": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 10,
+                "description": "shift code as written on the roster, e.g. D, N, 휴"
+              }
+            },
+            "description": "coworkers' codes from today on, from the roster this account uploaded"
+          }
+        },
+        "required": [
+          "shifts",
+          "wake",
+          "alarmBefore",
+          "recheck",
+          "margin",
+          "home",
+          "work",
+          "go",
+          "back",
+          "barkKey",
+          "friends",
+          "name",
+          "days",
+          "calendarUrl",
+          "busUrl",
+          "team"
+        ],
+        "additionalProperties": false
+      },
+      "SignupIn": {
+        "type": "object",
+        "properties": {
+          "invite": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 50
+          }
+        },
+        "required": [
+          "invite",
+          "name"
+        ]
+      },
+      "ExtractIn": {
+        "type": "object",
+        "properties": {
+          "who": {
+            "default": "",
+            "type": "string",
+            "maxLength": 50
+          },
+          "images": {
+            "minItems": 1,
+            "maxItems": 4,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 7000000,
+              "pattern": "^[A-Za-z0-9+/=]+$"
+            },
+            "description": "base64 JPEG"
+          }
+        },
+        "required": [
+          "images"
+        ]
+      },
+      "ExtractOut": {
+        "type": "object",
+        "properties": {
+          "shifts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "근무 코드, 표에 적힌 그대로 (예: D, E, N, OFF)"
+                },
+                "start": {
+                  "type": "string",
+                  "description": "출근 시각 HH:MM 24시간제. 쉬는 날이거나 사진에 시각이 없으면 빈 문자열"
+                },
+                "end": {
+                  "type": "string",
+                  "description": "퇴근 시각 HH:MM 24시간제. 없으면 빈 문자열"
+                }
+              },
+              "required": [
+                "code",
+                "start",
+                "end"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "date",
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "team": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "이름, 표에 적힌 그대로"
+                },
+                "start": {
+                  "type": "string",
+                  "description": "이 사람 코드가 시작하는 날짜 YYYY-MM-DD (보통 그 달 1일)"
+                },
+                "codes": {
+                  "type": "string",
+                  "description": "start부터 하루씩 이어지는 코드를 공백으로 구분 (예: 휴 I13 H16). 사번 같은 다른 정보는 넣지 마세요"
+                }
+              },
+              "required": [
+                "name",
+                "start",
+                "codes"
+              ],
+              "additionalProperties": false
+            },
+            "description": "스케줄표에 있는 다른 사람들의 행. 사람이 한 명뿐인 표면 빈 배열"
+          },
+          "notes": {
+            "type": "string",
+            "description": "확실하지 않았던 칸, 추측한 연도나 월, 읽지 못한 부분. 없으면 빈 문자열"
+          },
+          "doubts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string",
+                  "description": "what the whole-photo reading saw there"
+                }
+              },
+              "required": [
+                "date",
+                "code"
+              ],
+              "additionalProperties": false
+            },
+            "description": "dates to check against the photo: in a dense roster a reading can slip a column (every later day shifts)"
+          }
+        },
+        "required": [
+          "shifts",
+          "days",
+          "team",
+          "notes",
+          "doubts"
+        ],
+        "additionalProperties": false
+      },
+      "ExtractJob": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "none",
+              "reading",
+              "done",
+              "failed"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "started": {
+            "description": "epoch ms",
+            "type": "number"
+          },
+          "who": {
+            "description": "the roster name that was looked for",
+            "type": "string"
+          },
+          "result": {
+            "description": "when done: only a suggestion, show it for review, then save with putSettings/putDays",
+            "type": "object",
+            "properties": {
+              "shifts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "code": {
+                      "type": "string",
+                      "description": "근무 코드, 표에 적힌 그대로 (예: D, E, N, OFF)"
+                    },
+                    "start": {
+                      "type": "string",
+                      "description": "출근 시각 HH:MM 24시간제. 쉬는 날이거나 사진에 시각이 없으면 빈 문자열"
+                    },
+                    "end": {
+                      "type": "string",
+                      "description": "퇴근 시각 HH:MM 24시간제. 없으면 빈 문자열"
+                    }
+                  },
+                  "required": [
+                    "code",
+                    "start",
+                    "end"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "days": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string",
+                      "description": "YYYY-MM-DD"
+                    },
+                    "code": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "team": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "description": "이름, 표에 적힌 그대로"
+                    },
+                    "start": {
+                      "type": "string",
+                      "description": "이 사람 코드가 시작하는 날짜 YYYY-MM-DD (보통 그 달 1일)"
+                    },
+                    "codes": {
+                      "type": "string",
+                      "description": "start부터 하루씩 이어지는 코드를 공백으로 구분 (예: 휴 I13 H16). 사번 같은 다른 정보는 넣지 마세요"
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "start",
+                    "codes"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "스케줄표에 있는 다른 사람들의 행. 사람이 한 명뿐인 표면 빈 배열"
+              },
+              "notes": {
+                "type": "string",
+                "description": "확실하지 않았던 칸, 추측한 연도나 월, 읽지 못한 부분. 없으면 빈 문자열"
+              },
+              "doubts": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "date": {
+                      "type": "string"
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "what the whole-photo reading saw there"
+                    }
+                  },
+                  "required": [
+                    "date",
+                    "code"
+                  ],
+                  "additionalProperties": false
+                },
+                "description": "dates to check against the photo: in a dense roster a reading can slip a column (every later day shifts)"
+              }
+            },
+            "required": [
+              "shifts",
+              "days",
+              "team",
+              "notes",
+              "doubts"
+            ],
+            "additionalProperties": false
+          },
+          "error": {
+            "description": "when failed",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "CommuteOut": {
+        "type": "object",
+        "properties": {
+          "now": {
+            "type": "number"
+          },
+          "shift": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "pattern": "^\\d{4}-\\d\\d-\\d\\d$",
+                    "description": "YYYY-MM-DD, Korea time"
+                  },
+                  "code": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10,
+                    "description": "shift code as written on the roster, e.g. D, N, 휴"
+                  },
+                  "start": {
+                    "type": "number"
+                  },
+                  "end": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "date",
+                  "code",
+                  "start",
+                  "end"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "go": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "error"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "planned": {
+                        "type": "boolean",
+                        "description": "true within 3 hours before the shift: leave-time advice; otherwise plain arrivals"
+                      },
+                      "buses": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "route": {
+                              "type": "string"
+                            },
+                            "mins": {
+                              "type": "number"
+                            },
+                            "remain": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "stop": {
+                              "type": "string",
+                              "pattern": "^\\d{9}$",
+                              "description": "Jeju bus stop id"
+                            },
+                            "stopName": {
+                              "type": "string"
+                            },
+                            "busAt": {
+                              "type": "number"
+                            },
+                            "leaveAt": {
+                              "type": "number"
+                            },
+                            "onTime": {
+                              "type": "boolean"
+                            },
+                            "catchable": {
+                              "type": "boolean"
+                            },
+                            "best": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "route",
+                            "mins",
+                            "remain",
+                            "stop",
+                            "stopName",
+                            "busAt",
+                            "leaveAt",
+                            "onTime",
+                            "catchable",
+                            "best"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "planned",
+                      "buses"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "back": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "error": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "error"
+                    ],
+                    "additionalProperties": false
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "buses": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "route": {
+                              "type": "string"
+                            },
+                            "mins": {
+                              "type": "number"
+                            },
+                            "remain": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "stop": {
+                              "type": "string",
+                              "pattern": "^\\d{9}$",
+                              "description": "Jeju bus stop id"
+                            },
+                            "stopName": {
+                              "type": "string"
+                            },
+                            "leaveAt": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "route",
+                            "mins",
+                            "remain",
+                            "stop",
+                            "stopName",
+                            "leaveAt"
+                          ],
+                          "additionalProperties": false
+                        }
+                      }
+                    },
+                    "required": [
+                      "buses"
+                    ],
+                    "additionalProperties": false
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "crew": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10,
+                  "description": "shift code as written on the roster, e.g. D, N, 휴"
+                },
+                "start": {
+                  "type": "string",
+                  "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                  "description": "HH:MM"
+                },
+                "end": {
+                  "type": "string",
+                  "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                  "description": "HH:MM"
+                },
+                "names": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "same": {
+                  "type": "boolean",
+                  "description": "same code as me"
+                }
+              },
+              "required": [
+                "code",
+                "names",
+                "same"
+              ],
+              "additionalProperties": false
+            },
+            "description": "coworkers on duty on the shift's day, earliest start first"
+          }
+        },
+        "required": [
+          "now",
+          "shift",
+          "go",
+          "back",
+          "crew"
+        ],
+        "additionalProperties": false
+      },
+      "PlanOut": {
+        "type": "object",
+        "properties": {
+          "generated": {
+            "type": "number"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d\\d-\\d\\d$",
+                  "description": "YYYY-MM-DD, Korea time"
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 10,
+                  "description": "shift code as written on the roster, e.g. D, N, 휴"
+                },
+                "start": {
+                  "description": "ms; null on days off",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "end": {
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "wakeAt": {
+                  "description": "wake-up alarm, null when off",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "leaveAt": {
+                  "description": "leave-home alarm by the clock (fastest route, measured ride). Schedule it locally; live pushes may move it later",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "leaveFrom": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "stop": {
+                          "type": "string",
+                          "pattern": "^\\d{9}$",
+                          "description": "Jeju bus stop id"
+                        },
+                        "name": {
+                          "type": "string"
+                        },
+                        "walk": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "stop",
+                        "name",
+                        "walk"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "crew": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "description": "coworkers on the same shift code"
+                },
+                "friends": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "name": {
+                        "type": "string"
+                      },
+                      "code": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 10,
+                        "description": "shift code as written on the roster, e.g. D, N, 휴"
+                      },
+                      "start": {
+                        "type": "string",
+                        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                        "description": "HH:MM"
+                      },
+                      "end": {
+                        "type": "string",
+                        "pattern": "^(?:[01]\\d|2[0-3]):[0-5]\\d$",
+                        "description": "HH:MM"
+                      }
+                    },
+                    "required": [
+                      "name",
+                      "code"
+                    ],
+                    "additionalProperties": false,
+                    "description": "no start = their day off"
+                  },
+                  "description": "followed coworkers on that day's roster, in the order picked"
+                }
+              },
+              "required": [
+                "date",
+                "code",
+                "start",
+                "end",
+                "wakeAt",
+                "leaveAt",
+                "leaveFrom",
+                "crew",
+                "friends"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "generated",
+          "days"
+        ],
+        "additionalProperties": false,
+        "description": "the next 14 days, for scheduling alarms on the phone so they ring without the server"
+      },
+      "ErrorOut": {
+        "type": "object",
+        "properties": {
+          "error": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "error"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "security": [
+    {
+      "token": []
+    }
+  ],
+  "paths": {
+    "/api/signup": {
+      "post": {
+        "operationId": "signup",
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignupIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "token": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "token"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "wrong or used-up invite",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "operationId": "getMe",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "missing or wrong token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteMe",
+        "responses": {
+          "204": {
+            "description": "deleted"
+          },
+          "401": {
+            "description": "missing or wrong token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/settings": {
+      "put": {
+        "operationId": "putSettings",
+        "description": "Replaces all settings except the days. Days whose code is no longer listed are removed.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SettingsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "missing or wrong token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/days": {
+      "put": {
+        "operationId": "putDays",
+        "description": "Merges days in; null removes one.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DaysIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "missing or wrong token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/team": {
+      "put": {
+        "operationId": "putTeam",
+        "description": "Merges coworkers' shifts in (from a reviewed roster photo); null removes. Shown only to this account.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "missing or wrong token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me/friends": {
+      "put": {
+        "operationId": "putFriends",
+        "description": "Replaces the coworkers this account follows. Only filters this account's own roster; nothing is shared with them.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FriendsIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "missing or wrong token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/extract": {
+      "post": {
+        "operationId": "startExtract",
+        "description": "Starts reading roster photos in the background (1-3 min); poll getExtract. A new upload replaces the previous job.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExtractIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractJob"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "missing or wrong token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "daily limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "getExtract",
+        "description": "The latest photo reading: none, reading, done (with result) or failed.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExtractJob"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "missing or wrong token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "clearExtract",
+        "description": "Forget the latest reading (after saving or giving up).",
+        "responses": {
+          "204": {
+            "description": "cleared"
+          },
+          "401": {
+            "description": "missing or wrong token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/plan": {
+      "get": {
+        "operationId": "getPlan",
+        "description": "The next 14 days with alarm times, to schedule on the phone (works offline once fetched).",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "missing or wrong token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commute": {
+      "get": {
+        "operationId": "getCommute",
+        "description": "The next shift with live buses and when to leave, measured ride times applied.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommuteOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "missing or wrong token",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorOut"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

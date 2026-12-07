@@ -1,0 +1,78 @@
+{
+  "now": 1796074200000,
+  "shift": {
+    "date": "2026-12-01",
+    "code": "H18",
+    "start": 1796079600000,
+    "end": 1796115600000
+  },
+  "go": {
+    "planned": true,
+    "buses": [
+      {
+        "route": "315",
+        "mins": 9,
+        "remain": 4,
+        "stop": "405002036",
+        "stopName": "제주시청",
+        "busAt": 1796074740000,
+        "leaveAt": 1796074560000,
+        "onTime": true,
+        "catchable": true,
+        "best": false
+      },
+      {
+        "route": "316",
+        "mins": 24,
+        "remain": 11,
+        "stop": "405002036",
+        "stopName": "제주시청",
+        "busAt": 1796075640000,
+        "leaveAt": 1796075460000,
+        "onTime": true,
+        "catchable": true,
+        "best": true
+      }
+    ]
+  },
+  "back": {
+    "buses": [
+      {
+        "route": "315",
+        "mins": 9,
+        "remain": 4,
+        "stop": "405000154",
+        "stopName": "버스터미널",
+        "leaveAt": 1796074680000
+      },
+      {
+        "route": "316",
+        "mins": 24,
+        "remain": 11,
+        "stop": "405000154",
+        "stopName": "버스터미널",
+        "leaveAt": 1796075580000
+      }
+    ]
+  },
+  "crew": [
+    {
+      "code": "H18",
+      "start": "08:00",
+      "end": "18:00",
+      "names": [
+        "유하늘"
+      ],
+      "same": true
+    },
+    {
+      "code": "K19",
+      "start": "11:00",
+      "end": "21:00",
+      "names": [
+        "문가은"
+      ],
+      "same": false
+    }
+  ]
+}

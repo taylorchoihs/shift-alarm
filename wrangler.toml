@@ -1,0 +1,50 @@
+name = "commute-alarm"
+main = "server/src/index.ts"
+compatibility_date = "2026-11-01"
+account_id = "YOUR_ACCOUNT_ID" # not a secret; lets CI deploy with just an API token
+
+# public/ (settings page script, route finder, stop list) is served directly, before the worker runs
+[assets]
+directory = "./public"
+
+[observability]
+enabled = true # Workers Logs: console output and errors are kept and searchable in the dashboard
+
+[vars]
+BASE_URL = "https://commute-alarm.example.workers.dev"
+
+[triggers]
+crons = ["* * * * *"] # every minute
+
+[[d1_databases]]
+binding = "DB"
+database_name = "commute-alarm"
+database_id = "YOUR_D1_ID"
+migrations_dir = "server/migrations"
+
+[[kv_namespaces]]
+binding = "KV" # only caches Jeju route lookups for the route finder
+id = "YOUR_KV_ID"
+
+# roster photo reading runs here, not in the request: a phone drops a 1-3 minute request when the person switches apps
+[[queues.producers]]
+binding = "EXTRACT"
+queue = "commute-alarm-extract"
+[[queues.consumers]]
+queue = "commute-alarm-extract"
+max_batch_size = 1
+max_retries = 1
+
+# cuts the person's row out of a roster photo to read it again enlarged (Images binding; 5,000 transformations/month free)
+[images]
+binding = "IMAGES"
+
+# ---------- staging: try changes here first (npm run deploy:staging) ----------
+[env.staging]
+name = "commute-alarm-staging"
+vars = { BASE_URL = "https://commute-alarm-staging.example.workers.dev" }
+triggers = { crons = ["* * * * *"] }
+d1_databases = [{ binding = "DB", database_name = "commute-alarm-staging", database_id = "YOUR_STAGING_D1_ID", migrations_dir = "server/migrations" }]
+kv_namespaces = [{ binding = "KV", id = "YOUR_STAGING_KV_ID" }]
+images = { binding = "IMAGES" }
+queues = { producers = [{ binding = "EXTRACT", queue = "commute-alarm-extract-staging" }], consumers = [{ queue = "commute-alarm-extract-staging", max_batch_size = 1, max_retries = 1 }] }

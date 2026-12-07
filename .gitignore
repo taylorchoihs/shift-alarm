@@ -1,0 +1,9 @@
+.admin-token
+.dev.vars
+.settings-link
+.staging-token
+.wrangler/
+*.log
+node_modules/
+rosters/
+xcuserdata/

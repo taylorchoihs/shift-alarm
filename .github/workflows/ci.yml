@@ -1,0 +1,67 @@
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      production:
+        description: "Deploy to production (staging is deployed automatically from main)"
+        type: boolean
+        default: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: cp .dev.vars.example .dev.vars && npx wrangler types && git diff --exit-code worker-configuration.d.ts
+      - run: npm run check
+      - run: npm test
+      - name: api.json is up to date
+        run: npm run openapi && git diff --exit-code api.json
+      - name: app fixtures are up to date (real server responses the Swift tests decode)
+        run: npm run fixtures && git diff --exit-code ios/CommuteKit/Tests/CommuteKitTests/Fixtures
+
+  ios:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - run: cd ios/CommuteKit && swift test
+
+  # the app target needs the iOS 26.1+ SDK (AlarmKit); compile only, no signing
+  ios-app:
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild build -project ios/CommuteAlarm.xcodeproj -scheme CommuteAlarm -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO -quiet
+
+  # Needs the repo secret CLOUDFLARE_API_TOKEN (Cloudflare → My Profile → API Tokens → "Edit Cloudflare Workers" template + D1 edit)
+  # and the repo variable DEPLOY_ENABLED=true.
+  staging:
+    needs: test
+    if: github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run deploy:staging
+        env: { CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }
+
+  production:
+    needs: staging
+    if: github.event_name == 'workflow_dispatch' && inputs.production
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run deploy
+        env: { CLOUDFLARE_API_TOKEN: "${{ secrets.CLOUDFLARE_API_TOKEN }}" }

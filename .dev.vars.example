@@ -1,0 +1,5 @@
+# secrets (set with: npx wrangler secret put NAME [--env staging]); copy to .dev.vars for local dev
+TOKEN=
+ANTHROPIC_API_KEY=
+KAKAO_JS_KEY=
+ADMIN_BARK_KEY=

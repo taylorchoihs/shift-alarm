@@ -1,0 +1,62 @@
+{
+  "generated": 1796074200000,
+  "days": [
+    {
+      "date": "2026-12-01",
+      "code": "H18",
+      "start": 1796079600000,
+      "end": 1796115600000,
+      "wakeAt": null,
+      "leaveAt": 1796076240000,
+      "leaveFrom": {
+        "stop": "405002036",
+        "name": "제주시청",
+        "walk": 3
+      },
+      "crew": [
+        "유하늘"
+      ],
+      "friends": [
+        {
+          "name": "이바다",
+          "code": "휴"
+        }
+      ]
+    },
+    {
+      "date": "2026-12-02",
+      "code": "휴",
+      "start": null,
+      "end": null,
+      "wakeAt": null,
+      "leaveAt": null,
+      "leaveFrom": null,
+      "crew": [],
+      "friends": []
+    },
+    {
+      "date": "2026-12-03",
+      "code": "K19",
+      "start": 1796263200000,
+      "end": 1796299200000,
+      "wakeAt": null,
+      "leaveAt": 1796259840000,
+      "leaveFrom": {
+        "stop": "405002036",
+        "name": "제주시청",
+        "walk": 3
+      },
+      "crew": [
+        "정다솜"
+      ],
+      "friends": [
+        {
+          "name": "정다솜",
+          "code": "K19",
+          "start": "11:00",
+          "end": "21:00"
+        }
+      ]
+    }
+  ]
+}
